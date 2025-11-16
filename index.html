@@ -1,1 +1,664 @@
-<h1>HI!</h1>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Fitness Quest: Chronicle of Stamina</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --bg:#0c0f14; --panel:#121826; --text:#e6edf3; --muted:#a3adbc;
+      --accent:#6bd18a; --accent2:#79a7ff; --danger:#ff7b7b; --gold:#f1c85b;
+      --border:#20293a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; background: radial-gradient(1200px 600px at 30% 0%, #0f1422 0%, #0c0f14 60%);
+      color: var(--text); font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial;
+    }
+    header {
+      display:flex; align-items:center; justify-content:space-between; gap:12px;
+      padding:16px; border-bottom:1px solid var(--border); background:rgba(0,0,0,0.2);
+      position: sticky; top:0; z-index: 10; backdrop-filter: blur(6px);
+    }
+    header h1 { margin:0; font-size:20px; letter-spacing:0.6px; }
+    .pill {
+      border:1px solid #263045; background:#101629; color:#cdd9ed; padding:6px 10px; border-radius:999px; font-size:12px;
+    }
+    .btn {
+      border:1px solid #2b364d; background:#1a2234; color: var(--text); padding:10px 14px; border-radius:10px; cursor:pointer; font-weight:600;
+    }
+    .btn:hover { border-color:#3b4a6b; background:#212a42; }
+    .btn-primary { border-color:#3c6f53; background:#1a2a24; color:#c9f1d6; }
+    .btn-primary:hover { background:#21342d; }
+    .btn-danger { border-color:#6b3b3b; background:#341a1a; color:#ffdede; }
+    .btn-quiet { background:transparent; border-color:#2b364d; color:#cdd9ed; }
+    main { max-width: 980px; margin: 0 auto; padding: 20px 16px 100px; }
+    .panel {
+      border:1px solid var(--border); border-radius:12px; background:linear-gradient(180deg, #121826 0%, #0e1424 100%);
+      padding:14px; margin-bottom:14px;
+    }
+    h2 { margin:6px 0 8px; font-size:18px; }
+    h3 { margin:6px 0 8px; font-size:14px; color: var(--muted); }
+    .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+    .choice { display:block; width:100%; text-align:left; }
+    .story { line-height:1.6; font-size:15px; }
+    .muted { color: var(--muted); font-size:12px; }
+    .statbar { height:10px; border-radius:999px; background:#141c2d; overflow:hidden; border:1px solid #28324a; }
+    .statbar > div { height:100%; border-radius:999px; background: linear-gradient(90deg, var(--accent) 0%, var(--accent2) 100%); transition: width .25s ease; }
+    .tag {
+      display:inline-flex; align-items:center; gap:6px; border:1px solid #263045; background:#12182b; color:#cdd9ed;
+      padding:6px 8px; border-radius:999px; font-size:12px;
+    }
+    .tag .dot { width:8px; height:8px; border-radius:999px; background: var(--accent); }
+    .grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap:12px; }
+    .hidden { display:none !important; }
+    footer {
+      position: fixed; left:0; right:0; bottom:0; z-index: 20;
+      border-top:1px solid var(--border); background:#0e1322ea; backdrop-filter: blur(6px);
+      padding:10px 12px;
+    }
+    .stats { display:grid; grid-template-columns: repeat(6, 1fr); gap:10px; max-width:980px; margin:0 auto; }
+    .stat {
+      border:1px solid #263045; background:#11182a; border-radius:10px; padding:10px;
+    }
+    .stat h4 { margin:0 0 6px; font-size:12px; color: var(--muted); font-weight:600; letter-spacing:.4px; }
+    .stat .val { font-size:14px; font-weight:700; }
+    .stat .row { margin-top:6px; }
+    .log {
+      height:160px; overflow:auto; border:1px dashed #273046; border-radius:8px; padding:8px; background:#0f1524; font-size:12px;
+    }
+    .log p { margin:6px 0; }
+    .sectionTitle { display:flex; align-items:center; justify-content:space-between; }
+    .kbd { border:1px solid #3b4a6b; background:#141b2e; padding:2px 6px; border-radius:6px; font-size:12px; color:#cdd9ed; }
+    .choiceList { display:grid; gap:8px; }
+    .challengeCard {
+      border:1px solid #2a3348; background:#101729; border-radius:10px; padding:10px;
+    }
+    .challengeCard h3 { color:#d6e3ff; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Fitness Quest</h1>
+    <div class="row">
+      <div class="pill" id="pillName">Name: —</div>
+      <div class="pill">Chapter <span id="pillChapter">1</span></div>
+      <button class="btn btn-quiet" id="btnSave">Save</button>
+      <button class="btn btn-danger" id="btnReset">Reset</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- Setup panel -->
+    <div id="setup" class="panel">
+      <h2>Prologue: The path begins</h2>
+      <p class="story">Before the journey unfolds, speak your name and choose your starting edge. The story adapts to your focus and skill.</p>
+      <div class="grid">
+        <div class="panel">
+          <label class="muted" for="inpName">Your name</label>
+          <input id="inpName" type="text" placeholder="Enter your name" style="width:100%; padding:10px; border-radius:8px; border:1px solid #2b364d; background:#10172a; color:#e6edf3;" />
+          <div class="row" style="margin-top:8px;">
+            <button class="btn btn-primary" id="btnSetName">Set name</button>
+            <span class="muted">Stored in your browser’s local storage.</span>
+          </div>
+        </div>
+        <div class="panel">
+          <label class="muted" for="selSkill">Training skill level</label>
+          <select id="selSkill" style="width:100%; padding:10px; border-radius:8px; border:1px solid #2b364d; background:#10172a; color:#e6edf3;">
+            <option value="novice">Novice</option>
+            <option value="apprentice">Apprentice</option>
+            <option value="adept">Adept</option>
+            <option value="expert">Expert</option>
+            <option value="master">Master</option>
+          </select>
+          <label class="muted" for="selFocus" style="margin-top:8px; display:block;">Primary focus</label>
+          <select id="selFocus" style="width:100%; padding:10px; border-radius:8px; border:1px solid #2b364d; background:#10172a; color:#e6edf3;">
+            <option value="stamina">Stamina</option>
+            <option value="strength">Strength</option>
+            <option value="speed">Speed</option>
+            <option value="mobility">Mobility</option>
+            <option value="discipline">Discipline</option>
+          </select>
+        </div>
+      </div>
+      <div class="row" style="margin-top:8px;">
+        <button class="btn btn-primary" id="btnBegin">Begin the journey</button>
+      </div>
+    </div>
+
+    <!-- Story panel -->
+    <div id="storyPanel" class="panel hidden">
+      <div class="sectionTitle">
+        <h2 id="storyTitle">Chapter 1: The Coast at Dawn</h2>
+        <span class="tag"><span class="dot"></span> Focus: <strong id="tagFocus">Stamina</strong></span>
+      </div>
+      <p id="storyText" class="story">The shoreline hums with quiet energy as you step onto the path.</p>
+
+      <div id="choiceGroup" class="choiceList"></div>
+
+      <div id="challenge" class="challengeCard hidden" style="margin-top:12px;">
+        <h3 id="challengeTitle">Challenge</h3>
+        <p id="challengeDesc" class="muted">Complete this in real life, then mark it done.</p>
+        <ul id="challengeReqs" class="muted"></ul>
+        <div class="row" style="margin-top:8px;">
+          <button class="btn btn-primary" id="btnMarkComplete">I completed it</button>
+          <button class="btn" id="btnAbandon">Abandon challenge</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>Adventure log</h3>
+        <div id="log" class="log"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer: Stats with add buttons -->
+  <footer>
+    <div class="stats">
+      <div class="stat">
+        <h4>Health</h4>
+        <div class="val"><span id="valHealth">100</span>/100</div>
+        <div class="statbar"><div id="barHealth" style="width:100%;"></div></div>
+        <div class="row"><button class="btn" id="btnAddHealth">Add</button></div>
+      </div>
+      <div class="stat">
+        <h4>Stamina</h4>
+        <div class="val"><span id="valStamina">60</span>/100</div>
+        <div class="statbar"><div id="barStamina" style="width:60%;"></div></div>
+        <div class="row"><button class="btn" id="btnAddStamina">Add</button></div>
+      </div>
+      <div class="stat">
+        <h4>Strength</h4>
+        <div class="val"><span id="valStrength">5</span></div>
+        <div class="statbar"><div id="barStrength" style="width:25%;"></div></div>
+        <div class="row"><button class="btn" id="btnAddStrength">Add</button></div>
+      </div>
+      <div class="stat">
+        <h4>Speed</h4>
+        <div class="val"><span id="valSpeed">5</span></div>
+        <div class="statbar"><div id="barSpeed" style="width:25%;"></div></div>
+        <div class="row"><button class="btn" id="btnAddSpeed">Add</button></div>
+      </div>
+      <div class="stat">
+        <h4>Mobility</h4>
+        <div class="val"><span id="valMobility">5</span></div>
+        <div class="statbar"><div id="barMobility" style="width:25%;"></div></div>
+        <div class="row"><button class="btn" id="btnAddMobility">Add</button></div>
+      </div>
+      <div class="stat">
+        <h4>Discipline</h4>
+        <div class="val"><span id="valDiscipline">5</span></div>
+        <div class="statbar"><div id="barDiscipline" style="width:25%;"></div></div>
+        <div class="row"><button class="btn" id="btnAddDiscipline">Add</button></div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // -----------------------------
+    // Data model
+    // -----------------------------
+    const STORE_KEY = "fitnessQuestStory_v1";
+    const NAME_KEY = "fitnessQuestName";
+
+    const q = s => document.querySelector(s);
+    const qa = s => Array.from(document.querySelectorAll(s));
+    const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+    const cap = s => s ? s[0].toUpperCase() + s.slice(1) : s;
+
+    const Game = {
+      player: {
+        name: "—",
+        skill: "novice",
+        focus: "stamina",
+        health: 100,
+        healthMax: 100,
+        stamina: 60,
+        staminaMax: 100,
+        strength: 5,
+        speed: 5,
+        mobility: 5,
+        discipline: 5,
+        chapter: 1,
+        xp: 0,
+        xpNext: 100,
+      },
+      story: {
+        nodeId: "c1_intro",
+        pendingChallenge: null,
+        log: [],
+      }
+    };
+
+    // Focus multipliers influence generated exercises
+    const FOCUS_SCALING = {
+      novice: { baseReps: 1.0, baseDist: 1.0, baseTime: 1.0 },
+      apprentice: { baseReps: 1.25, baseDist: 1.2, baseTime: 1.1 },
+      adept: { baseReps: 1.5, baseDist: 1.4, baseTime: 1.2 },
+      expert: { baseReps: 1.8, baseDist: 1.6, baseTime: 1.3 },
+      master: { baseReps: 2.2, baseDist: 1.9, baseTime: 1.4 },
+    };
+
+    const FOCUS_EXERCISES = {
+      stamina: [
+        { title: "Coastal Pace", desc: "Sustain effort", type: "distance", unit: "km", base: 1.5, reward: { stamina: 14, xp: 25 } },
+        { title: "Tempo Burst", desc: "Steady tempo", type: "time", unit: "min", base: 12, reward: { stamina: 12, xp: 22 } }
+      ],
+      strength: [
+        { title: "Push-up Gauntlet", desc: "Solid form", type: "reps", unit: "reps", base: 15, reward: { strength: 1, stamina: 10, xp: 24 } },
+        { title: "Squat Set", desc: "Depth check", type: "reps", unit: "reps", base: 20, reward: { strength: 1, stamina: 9, xp: 20 } },
+      ],
+      speed: [
+        { title: "Sprint Trial", desc: "Fast 200m", type: "distance", unit: "m", base: 0.2, reward: { speed: 1, stamina: 10, xp: 26 } },
+        { title: "Strides", desc: "4 short accelerations", type: "reps", unit: "sprints", base: 4, reward: { speed: 1, stamina: 8, xp: 22 } },
+      ],
+      mobility: [
+        { title: "Mobility Flow", desc: "Hips/shoulders", type: "time", unit: "min", base: 10, reward: { mobility: 1, stamina: 8, xp: 20 } },
+        { title: "Ankle + T-spine", desc: "Targeted mobility", type: "time", unit: "min", base: 12, reward: { mobility: 1, stamina: 9, xp: 22 } },
+      ],
+      discipline: [
+        { title: "Plank Hold", desc: "Controlled breathing", type: "time", unit: "sec", base: 60, reward: { discipline: 1, stamina: 9, xp: 22 } },
+        { title: "Consistency Set", desc: "Every minute small set", type: "time", unit: "min", base: 10, reward: { discipline: 1, stamina: 10, xp: 24 } },
+      ],
+    };
+
+    const STORY = {
+      c1_intro: {
+        title: "Chapter 1: The Coast at Dawn",
+        text: name => `The shoreline hums as the first light spreads. ${name}, you feel the pull of the path—quiet, insistent.`,
+        choices: [
+          { id: "c1_a", label: "Step onto the sand and breathe; begin softly." },
+          { id: "c1_b", label: "Tighten your laces; you’re ready to push." }
+        ],
+        onChoose: (id) => id === "c1_a" ? "c1_soft" : "c1_push"
+      },
+      c1_soft: {
+        title: "A steady beginning",
+        text: "Gentle waves set a tempo. You decide to earn your first gain with calm intent.",
+        challenge: { focus: "stamina" },
+        next: "c1_soft_end"
+      },
+      c1_soft_end: {
+        title: "Breath finds rhythm",
+        text: "With effort matched to the morning, the journey takes shape.",
+        choices: [
+          { id: "c1_soft_continue", label: "Continue inland toward the ridge." }
+        ],
+        onChoose: () => "c2_ridge"
+      },
+      c1_push: {
+        title: "A sharper edge",
+        text: "The wind stiffens. Pushing now will set a tone. Earn it.",
+        challenge: { focus: "strength" },
+        next: "c1_push_end"
+      },
+      c1_push_end: {
+        title: "Heat in the muscles",
+        text: "Strength wakes the body, and the path looks different already.",
+        choices: [
+          { id: "c1_push_continue", label: "Jog the cliff path toward the ridge." }
+        ],
+        onChoose: () => "c2_ridge"
+      },
+      c2_ridge: {
+        title: "Chapter 2: Ridge above the bay",
+        text: "A narrow path climbs. The view widens; choices do, too.",
+        choices: [
+          { id: "c2_speed", label: "Work on speed—quick efforts on the ascent." },
+          { id: "c2_mobility", label: "Mobility check—open hips, steady steps." }
+        ],
+        onChoose: id => id === "c2_speed" ? "c2_speed_node" : "c2_mobility_node"
+      },
+      c2_speed_node: {
+        title: "Quick feet, sharp mind",
+        text: "A burst on the ridge will tune coordination and courage.",
+        challenge: { focus: "speed" },
+        next: "c2_speed_end"
+      },
+      c2_speed_end: {
+        title: "The breath returns",
+        text: "Speed tested, you find steadiness again.",
+        choices: [{ id: "c2_to_c3", label: "Descend to the forest trail." }],
+        onChoose: () => "c3_forest"
+      },
+      c2_mobility_node: {
+        title: "Open the chain",
+        text: "Mobility unlocks tension. The ridge invites smoother stride.",
+        challenge: { focus: "mobility" },
+        next: "c2_mobility_end"
+      },
+      c2_mobility_end: {
+        title: "Fluidity earned",
+        text: "Steps feel lighter, choices more deliberate.",
+        choices: [{ id: "c2_to_c3", label: "Descend to the forest trail." }],
+        onChoose: () => "c3_forest"
+      },
+      c3_forest: {
+        title: "Chapter 3: Forest trail",
+        text: "Shade and birdsong. Discipline or discovery?",
+        choices: [
+          { id: "c3_discipline", label: "Hold discipline—practice a controlled effort." },
+          { id: "c3_stamina", label: "Build stamina—steady time on feet." }
+        ],
+        onChoose: id => id === "c3_discipline" ? "c3_discipline_node" : "c3_stamina_node"
+      },
+      c3_discipline_node: {
+        title: "Tempers and timings",
+        text: "Discipline shapes all other work. Keep the pattern.",
+        challenge: { focus: "discipline" },
+        next: "c3_discipline_end"
+      },
+      c3_discipline_end: {
+        title: "Consistency wins quiet victories",
+        text: "The trail acknowledges your steadiness.",
+        choices: [{ id: "c3_end", label: "Close the day at the clearing." }],
+        onChoose: () => "c4_clearing"
+      },
+      c3_stamina_node: {
+        title: "The long breath",
+        text: "You lean into sustainable effort, making time your ally.",
+        challenge: { focus: "stamina" },
+        next: "c3_stamina_end"
+      },
+      c3_stamina_end: {
+        title: "Carried by rhythm",
+        text: "Heart and breath agree—you’re moving well.",
+        choices: [{ id: "c3_end", label: "Close the day at the clearing." }],
+        onChoose: () => "c4_clearing"
+      },
+      c4_clearing: {
+        title: "Chapter 4: The clearing",
+        text: "Space opens. You’ve earned steps and story. Tomorrow waits.",
+        choices: [
+          { id: "c4_restart", label: "Restart at dawn with a new intent." }
+        ],
+        onChoose: () => "c1_intro"
+      }
+    };
+
+    // -----------------------------
+    // Persistence
+    // -----------------------------
+    function save() {
+      localStorage.setItem(STORE_KEY, JSON.stringify(Game));
+      addLog("Progress saved.");
+    }
+    function load() {
+      const raw = localStorage.getItem(STORE_KEY);
+      if (!raw) return false;
+      const data = JSON.parse(raw);
+      Object.assign(Game.player, data.player);
+      Object.assign(Game.story, data.story);
+      renderAll();
+      addLog("Save loaded.");
+      return true;
+    }
+    function reset() {
+      localStorage.removeItem(STORE_KEY);
+      localStorage.removeItem(NAME_KEY);
+      location.reload();
+    }
+
+    // -----------------------------
+    // Rendering
+    // -----------------------------
+    function renderHeader() {
+      q("#pillName").textContent = `Name: ${Game.player.name || "—"}`;
+      q("#pillChapter").textContent = Game.player.chapter;
+    }
+
+    function renderStats() {
+      const p = Game.player;
+      q("#valHealth").textContent = p.health;
+      q("#valStamina").textContent = p.stamina;
+      q("#valStrength").textContent = p.strength;
+      q("#valSpeed").textContent = p.speed;
+      q("#valMobility").textContent = p.mobility;
+      q("#valDiscipline").textContent = p.discipline;
+
+      q("#barHealth").style.width = `${Math.floor(100 * p.health / p.healthMax)}%`;
+      q("#barStamina").style.width = `${Math.floor(100 * p.stamina / p.staminaMax)}%`;
+      q("#barStrength").style.width = `${Math.min(100, p.strength * 5)}%`;
+      q("#barSpeed").style.width = `${Math.min(100, p.speed * 5)}%`;
+      q("#barMobility").style.width = `${Math.min(100, p.mobility * 5)}%`;
+      q("#barDiscipline").style.width = `${Math.min(100, p.discipline * 5)}%`;
+    }
+
+    function renderStory() {
+      const node = STORY[Game.story.nodeId];
+      const name = Game.player.name;
+      q("#storyTitle").textContent = node.title;
+      q("#storyText").textContent = typeof node.text === "function" ? node.text(name) : node.text;
+      q("#tagFocus").textContent = cap(Game.player.focus);
+
+      const cg = q("#choiceGroup");
+      cg.innerHTML = "";
+      q("#challenge").classList.add("hidden");
+
+      if (node.choices && node.onChoose) {
+        node.choices.forEach(ch => {
+          const b = document.createElement("button");
+          b.className = "btn choice";
+          b.textContent = ch.label;
+          b.addEventListener("click", () => {
+            const nextId = node.onChoose(ch.id);
+            transitionTo(nextId);
+          });
+          cg.appendChild(b);
+        });
+      } else if (node.challenge) {
+        // auto-prepare a challenge
+        prepareChallenge(node.challenge.focus);
+      } else if (node.next) {
+        const b = document.createElement("button");
+        b.className = "btn choice";
+        b.textContent = "Continue";
+        b.addEventListener("click", () => transitionTo(node.next));
+        cg.appendChild(b);
+      }
+    }
+
+    function renderAll() {
+      renderHeader();
+      renderStats();
+      renderStory();
+    }
+
+    function addLog(text) {
+      Game.story.log.push({ t: Date.now(), text });
+      const el = document.createElement("p");
+      el.textContent = `• ${text}`;
+      q("#log").appendChild(el);
+      q("#log").scrollTop = q("#log").scrollHeight;
+    }
+
+    // -----------------------------
+    // Story mechanics
+    // -----------------------------
+    function transitionTo(id) {
+      Game.story.nodeId = id;
+      if (id.startsWith("c")) {
+        const chapterNum = parseInt(id.match(/^c(\d+)/)?.[1] || Game.player.chapter, 10);
+        if (!isNaN(chapterNum)) Game.player.chapter = chapterNum;
+      }
+      renderStory();
+      save();
+    }
+
+    function prepareChallenge(focusOverride) {
+      const focus = focusOverride || Game.player.focus;
+      const exList = FOCUS_EXERCISES[focus] || FOCUS_EXERCISES["stamina"];
+      const pick = exList[Math.floor(Math.random() * exList.length)];
+      const scale = FOCUS_SCALING[Game.player.skill] || FOCUS_SCALING["novice"];
+
+      let amount = pick.base;
+      if (pick.type === "reps") amount = Math.round(pick.base * scale.baseReps);
+      else if (pick.type === "distance") {
+        const mult = pick.unit === "km" ? scale.baseDist : scale.baseDist * 1000; // for meters
+        amount = Math.round(pick.base * mult * 10) / 10;
+      } else if (pick.type === "time") amount = Math.round(pick.base * scale.baseTime);
+
+      Game.story.pendingChallenge = {
+        focus,
+        title: pick.title,
+        desc: pick.desc,
+        reqs: [`${amount} ${pick.unit}`],
+        reward: pick.reward,
+      };
+
+      showChallengeCard();
+    }
+
+    function showChallengeCard() {
+      const ch = Game.story.pendingChallenge;
+      if (!ch) return;
+      q("#challengeTitle").textContent = `${ch.title} (${cap(ch.focus)})`;
+      q("#challengeDesc").textContent = ch.desc;
+      const reqs = q("#challengeReqs");
+      reqs.innerHTML = "";
+      ch.reqs.forEach(r => {
+        const li = document.createElement("li");
+        li.textContent = r;
+        reqs.appendChild(li);
+      });
+      q("#challenge").classList.remove("hidden");
+      addLog(`Challenge offered: ${ch.title} — ${ch.reqs.join(", ")}`);
+    }
+
+    function completeChallenge() {
+      const ch = Game.story.pendingChallenge;
+      if (!ch) return;
+      const r = ch.reward || {};
+
+      // Apply rewards
+      gainStamina(r.stamina || 0);
+      gainXP(r.xp || 0);
+      if (r.strength) Game.player.strength += r.strength;
+      if (r.speed) Game.player.speed += r.speed;
+      if (r.mobility) Game.player.mobility += r.mobility;
+      if (r.discipline) Game.player.discipline += r.discipline;
+
+      addLog(`Completed: ${ch.title}. Rewards applied.`);
+      Game.story.pendingChallenge = null;
+      q("#challenge").classList.add("hidden");
+
+      // Move forward in story if current node defines next
+      const node = STORY[Game.story.nodeId];
+      if (node.next) {
+        transitionTo(node.next);
+      } else {
+        renderStory();
+      }
+      renderStats();
+      save();
+    }
+
+    function abandonChallenge() {
+      const ch = Game.story.pendingChallenge;
+      if (!ch) return;
+      addLog(`Abandoned: ${ch.title}. Discipline -1.`);
+      Game.player.discipline = Math.max(0, Game.player.discipline - 1);
+      Game.story.pendingChallenge = null;
+      q("#challenge").classList.add("hidden");
+      renderStats();
+      renderStory();
+      save();
+    }
+
+    // -----------------------------
+    // Stat mechanics
+    // -----------------------------
+    function gainStamina(amount) {
+      const prev = Game.player.stamina;
+      Game.player.stamina = clamp(Game.player.stamina + amount, 0, Game.player.staminaMax);
+      addLog(`Stamina ${prev} → ${Game.player.stamina}.`);
+    }
+
+    function gainHealth(amount) {
+      const prev = Game.player.health;
+      Game.player.health = clamp(Game.player.health + amount, 0, Game.player.healthMax);
+      addLog(`Health ${prev} → ${Game.player.health}.`);
+    }
+
+    function gainXP(amount) {
+      if (!amount) return;
+      Game.player.xp += amount;
+      addLog(`XP +${amount}.`);
+      while (Game.player.xp >= Game.player.xpNext) {
+        Game.player.xp -= Game.player.xpNext;
+        Game.player.xpNext = Math.round(Game.player.xpNext * 1.3);
+        // Level effects: modest stat bumps
+        Game.player.strength++;
+        Game.player.speed++;
+        Game.player.mobility++;
+        Game.player.discipline++;
+        Game.player.staminaMax += 5;
+        Game.player.healthMax += 3;
+        addLog("You feel growth. Stats increased slightly.");
+      }
+    }
+
+    // When pressing "Add" next to stats, create an exercise tailored to focus + skill
+    function addExerciseFor(stat) {
+      let focus = Game.player.focus;
+      // If user taps add next to a specific stat, bias focus to that stat
+      if (["strength","speed","mobility","discipline","stamina"].includes(stat)) focus = stat;
+
+      prepareChallenge(focus);
+      q("#storyText").textContent = `A tailored ${cap(focus)} exercise appears. Complete it to add to ${cap(stat)}.`;
+      Game.story.nodeId = Game.story.nodeId; // keep node; exercise is side task
+    }
+
+    // -----------------------------
+    // Setup & events
+    // -----------------------------
+    function setName() {
+      const name = q("#inpName").value.trim();
+      if (!name) { alert("Please enter a name."); return; }
+      Game.player.name = name;
+      localStorage.setItem(NAME_KEY, name);
+      renderHeader();
+      addLog(`Welcome, ${name}.`);
+    }
+
+    function begin() {
+      Game.player.skill = q("#selSkill").value;
+      Game.player.focus = q("#selFocus").value;
+      q("#setup").classList.add("hidden");
+      q("#storyPanel").classList.remove("hidden");
+      transitionTo("c1_intro");
+      save();
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      const storedName = localStorage.getItem(NAME_KEY);
+      if (storedName) {
+        Game.player.name = storedName;
+        q("#inpName").value = storedName;
+        addLog(`Welcome back, ${storedName}.`);
+      }
+      if (!load()) {
+        renderHeader();
+        renderStats();
+      }
+
+      q("#btnSetName").addEventListener("click", setName);
+      q("#btnBegin").addEventListener("click", begin);
+
+      q("#btnMarkComplete").addEventListener("click", completeChallenge);
+      q("#btnAbandon").addEventListener("click", abandonChallenge);
+
+      q("#btnAddHealth").addEventListener("click", () => addExerciseFor("health"));
+      q("#btnAddStamina").addEventListener("click", () => addExerciseFor("stamina"));
+      q("#btnAddStrength").addEventListener("click", () => addExerciseFor("strength"));
+      q("#btnAddSpeed").addEventListener("click", () => addExerciseFor("speed"));
+      q("#btnAddMobility").addEventListener("click", () => addExerciseFor("mobility"));
+      q("#btnAddDiscipline").addEventListener("click", () => addExerciseFor("discipline"));
+
+      q("#btnSave").addEventListener("click", save);
+      q("#btnReset").addEventListener("click", reset);
+    });
+  </script>
+</body>
+</html>
